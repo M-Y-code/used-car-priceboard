@@ -9,7 +9,8 @@ const PAPER_KEY = 'priceboard.paper.v1';
 export type PaperSize = 'A4' | 'A3';
 
 export function loadPaper(): PaperSize {
-  return read<PaperSize>(PAPER_KEY) === 'A3' ? 'A3' : 'A4';
+  // 既定はA3横（A4を選んだことがある場合だけA4）
+  return read<PaperSize>(PAPER_KEY) === 'A4' ? 'A4' : 'A3';
 }
 
 export function savePaper(p: PaperSize): void {

@@ -235,7 +235,7 @@ button.danger { color: var(--ui-danger); }
   white-space: nowrap;
   line-height: 1;
 }
-.b-carname .b-name-val { justify-content: center; }
+.b-carname .b-name-val, .b-grade .b-name-val { justify-content: center; }
 .b-specs { display: grid; grid-template-columns: 1fr 1fr 1.25fr; grid-template-rows: 1fr 1fr; gap: 6px; }
 .b-spec.s-wide { grid-column: span 2; }
 .b-spec { gap: 4px; padding: 0 8px; }

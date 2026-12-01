@@ -18,7 +18,7 @@ export default function PriceBoardApp() {
   const [list, setList] = useState<BoardData[]>([]);
   const [toast, setToast] = useState('');
   const [scale, setScale] = useState(0.5);
-  const [paper, setPaper] = useState<PaperSize>('A4');
+  const [paper, setPaper] = useState<PaperSize>('A3');
   const previewRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
