@@ -244,7 +244,7 @@ button.danger { color: var(--ui-danger); }
 .b-unit { font-size: 12px; font-weight: 700; white-space: nowrap; }
 
 /* 価格 */
-.b-price { height: 206px; margin-top: 6px; display: flex; flex-direction: column; }
+.b-price { height: 222px; margin-top: 6px; display: flex; flex-direction: column; }
 /* 上段：車両価格・諸費用 ＋ 右端に諸費用の説明 */
 .b-sub { height: 48px; display: flex; align-items: center; gap: 10px; }
 .b-sub-lbl { font-size: 28px; font-weight: 900; letter-spacing: 1px; white-space: nowrap; }
@@ -282,13 +282,14 @@ button.danger { color: var(--ui-danger); }
   display: flex; align-items: center;
   color: var(--red);
   font-weight: 900;
-  line-height: 1;
-  letter-spacing: -3px;
+  line-height: .8; /* 数字には上下の飛び出しがないので行の高さを詰めて大きく表示 */
+  letter-spacing: -4px;
   white-space: nowrap;
 }
-.b-total-unit { flex: none; display: flex; flex-direction: column; align-items: flex-end; justify-content: flex-end; height: 100%; padding-bottom: 14px; }
-.b-tax { font-size: 24px; font-weight: 900; line-height: 1.2; }
-.b-yen { font-size: 84px; font-weight: 900; line-height: 1; letter-spacing: 2px; }
+/* 「万円（税込）」を横並びで数字の右下に */
+.b-total-unit { flex: none; align-self: flex-end; display: flex; align-items: baseline; gap: 2px; padding-bottom: 16px; }
+.b-tax { font-size: 26px; font-weight: 900; line-height: 1; }
+.b-yen { font-size: 80px; font-weight: 900; line-height: 1; letter-spacing: 2px; }
 .b-total-note { height: 20px; padding-left: 68px; font-size: 13px; font-weight: 700; display: flex; align-items: center; }
 
 /* 年式・車検・距離 */
@@ -392,7 +393,7 @@ button.danger { color: var(--ui-danger); }
 .b-tiles.r3 .b-tile { border-radius: 7px; padding: 2px 3px 3px; }
 
 /* 装備3段のときは価格・年式欄を少し低くして装備欄を広げる */
-.board.dense .b-price { height: 176px; }
+.board.dense .b-price { height: 190px; }
 .board.dense .b-sub { height: 46px; }
 .board.dense .b-total-lbl { font-size: 27px; }
 .board.dense .b-yen { font-size: 72px; }

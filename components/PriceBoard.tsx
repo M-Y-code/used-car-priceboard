@@ -125,12 +125,12 @@ export default function PriceBoard({ data }: { data: BoardData }) {
             {['支', '払', '総', '額'].map((c) => <span key={c}>{c}</span>)}
           </div>
           <div className="b-total-box">
-            <FitText max={200} min={40} className="b-total-val">
+            <FitText max={230} min={40} className="b-total-val">
               {fmtMan(total)}
             </FitText>
             <div className="b-total-unit">
-              <span className="b-tax">（税込）</span>
               <span className="b-yen">万円</span>
+              <span className="b-tax">（税込）</span>
             </div>
           </div>
         </div>
