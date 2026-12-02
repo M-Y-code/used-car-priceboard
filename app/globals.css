@@ -309,6 +309,7 @@ button.danger { color: var(--ui-danger); }
 }
 .b-panel-b b { font-size: 38px; font-weight: 900; font-style: italic; line-height: 1.1; letter-spacing: -1px; }
 .b-panel-b small { font-size: 24px; font-weight: 900; margin: 0 2px; }
+.b-panel-b b.b-panel-txt { font-size: 32px; font-style: normal; letter-spacing: 1px; }
 
 /* 状態・保証 */
 .b-conds {
@@ -403,6 +404,7 @@ button.danger { color: var(--ui-danger); }
 .board.dense .b-panel-h { height: 26px; font-size: 18px; }
 .board.dense .b-panel-b b { font-size: 34px; }
 .board.dense .b-panel-b small { font-size: 22px; }
+.board.dense .b-panel-b b.b-panel-txt { font-size: 28px; }
 .b-tile-ico { flex: 1; min-height: 0; width: 100%; position: relative; margin-top: 2px; }
 .b-tile-ico svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 

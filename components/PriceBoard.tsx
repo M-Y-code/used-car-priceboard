@@ -1,6 +1,6 @@
 'use client';
 
-import { BoardData, MAX_EQUIPMENT, equipmentLayout, fmtMan, fmtNum, toWareki, totalPrice } from '@/lib/board';
+import { BoardData, MAX_EQUIPMENT, SHAKEN_LABELS, equipmentLayout, fmtMan, fmtNum, toWareki, totalPrice } from '@/lib/board';
 import { CAR_SVG, ICON_MAP, iconColor, iconSvgMarkup } from '@/lib/icons';
 import FitText from './FitText';
 
@@ -154,8 +154,8 @@ export default function PriceBoard({ data }: { data: BoardData }) {
         <div className="b-panel blue">
           <div className="b-panel-h"><CalendarIcon />車検証有効期限</div>
           <div className="b-panel-b">
-            {data.shakenNone ? (
-              <b>車検なし</b>
+            {data.shakenMode !== 'date' ? (
+              <b className="b-panel-txt">{SHAKEN_LABELS[data.shakenMode]}</b>
             ) : (
               shaken && (
                 <>

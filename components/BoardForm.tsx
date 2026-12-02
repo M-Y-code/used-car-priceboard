@@ -77,15 +77,21 @@ export default function BoardForm({ data, onChange }: Props) {
         <div className="grid2">
           <label>初度登録年月{text('firstReg', { type: 'month' })}</label>
           <label>走行距離（千km）{text('mileage', { placeholder: '6', inputMode: 'decimal' })}</label>
-          <label>
-            車検証有効期限
-            <input type="date" value={data.shakenExpiry} disabled={data.shakenNone} onChange={(e) => onChange({ shakenExpiry: e.target.value })} />
-          </label>
-          <label className="check">
-            <input type="checkbox" checked={data.shakenNone} onChange={(e) => onChange({ shakenNone: e.target.checked })} />
-            車検なし
-          </label>
         </div>
+        {radios('shakenMode', '車検証欄', [
+          { v: 'date', t: '有効期限' },
+          { v: 'two-years', t: '車検2年付き' },
+          { v: 'seibi', t: '車検整備渡し' },
+          { v: 'none', t: '車検なし' },
+        ])}
+        {data.shakenMode === 'date' && (
+          <div className="grid2 indent">
+            <label>
+              車検証有効期限
+              <input type="date" value={data.shakenExpiry} onChange={(e) => onChange({ shakenExpiry: e.target.value })} />
+            </label>
+          </div>
+        )}
         <p className="hint">日付はカレンダーで入力すると、ボードには和暦（R6年6月 など）で表示されます。</p>
       </section>
 

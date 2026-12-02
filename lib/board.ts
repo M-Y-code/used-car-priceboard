@@ -27,7 +27,10 @@ export interface BoardData {
   // 年式・車検・距離
   firstReg: string; // YYYY-MM
   shakenExpiry: string; // YYYY-MM-DD
-  shakenNone: boolean;
+  /** 車検証有効期限欄の表示内容 */
+  shakenMode: ShakenMode;
+  /** 旧データ用（読み込み時に shakenMode へ置き換え） */
+  shakenNone?: boolean;
   mileage: string; // 千km
   // 状態・保証
   recordBook: '有' | '無';
@@ -48,6 +51,15 @@ export interface BoardData {
 }
 
 export const MAX_EQUIPMENT = 30;
+
+/** 車検証有効期限欄：日付 / 車検2年付き / 車検整備渡し / 車検なし */
+export type ShakenMode = 'date' | 'two-years' | 'seibi' | 'none';
+
+export const SHAKEN_LABELS: Record<Exclude<ShakenMode, 'date'>, string> = {
+  'two-years': '車検2年付き',
+  seibi: '車検整備渡し',
+  none: '車検なし',
+};
 
 /** 装備アイコンの個数に応じた並べ方 */
 export function equipmentLayout(count: number): { cols: number; rows: number } {
@@ -80,7 +92,7 @@ export function blankBoard(base?: BoardData): BoardData {
     vehiclePrice: '', expenses: '',
     expensesAsOf: thisMonth(),
     expensesArea: '県内登録(届出)で店頭納車',
-    firstReg: '', shakenExpiry: '', shakenNone: false, mileage: '',
+    firstReg: '', shakenExpiry: '', shakenMode: 'date', mileage: '',
     recordBook: '有', repair: '無', usage: '自家用', usageOther: '',
     warranty: '付き',
     warrantyName: '',

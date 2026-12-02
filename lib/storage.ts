@@ -61,6 +61,9 @@ export function normalize(d: Partial<BoardData>): BoardData {
     }
     out.priceUnit = 'man';
   }
+  // 旧「車検なし」チェックを車検欄の表示内容に置き換え
+  if (!d.shakenMode) out.shakenMode = d.shakenNone ? 'none' : 'date';
+  delete out.shakenNone;
   return out;
 }
 
