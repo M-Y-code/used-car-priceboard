@@ -13,6 +13,13 @@ export function appPassword(): string | undefined {
   return pw && pw.length > 0 ? pw : undefined;
 }
 
+/** Cookieのトークンが正しいか（パスワード未設定なら常にtrue） */
+export async function isValidToken(token: string | undefined): Promise<boolean> {
+  const password = appPassword();
+  if (!password) return true;
+  return Boolean(token) && token === (await authToken(password));
+}
+
 /** Cookieに保存するトークン（パスワードそのものは保存しない） */
 export async function authToken(password: string): Promise<string> {
   const secret = process.env.AUTH_SECRET ?? '';

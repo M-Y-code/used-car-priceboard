@@ -9,3 +9,6 @@ next-env.d.ts
 .vercel
 .env*
 !.env.example
+
+# Local Netlify folder
+.netlify

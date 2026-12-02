@@ -23,9 +23,20 @@ AUTH_SECRET=長いランダムな文字列（任意）
 - 設定するとアプリを開いたときにパスワード入力画面が出ます。一度ログインすると30日間そのブラウザでは入力不要です
 - `APP_PASSWORD` を空にするとパスワードなしで使えます
 - 変更後はサーバーを再起動してください
-- Vercel などにデプロイする場合は、そのサービスの「環境変数」に `APP_PASSWORD` を設定します
+- 公開先（Netlify など）では、そのサービスの「環境変数」に `APP_PASSWORD` を設定します
 - `.env.local` は Git に含まれません（パスワードが GitHub に上がることはありません）
 - パスワードを変更すると、ログイン済みの人も全員ログアウトされます
+- パスワードの確認はトップページ（`app/page.tsx`）で行っています（Next.js の Proxy は Netlify で変換できないため使っていません）
+
+## 公開（Netlify）
+
+本番：https://used-car-priceboard.netlify.app （無料プラン・商用利用可）
+
+```bash
+npx netlify-cli deploy --build --prod   # ビルドして本番に公開
+```
+
+- 新しく作ったサイトは Netlify のチームログイン保護（Visitor access）が有効になっていることがあります。アプリ自身のパスワードで守っているので、Netlify 側の保護はオフにしてください
 
 ## 主な機能
 
