@@ -5,6 +5,8 @@ import { ICON_ALIASES, ICON_MAP } from './icons';
 const LIST_KEY = 'priceboard.vehicles.v1';
 const DRAFT_KEY = 'priceboard.draft.v1';
 const PAPER_KEY = 'priceboard.paper.v1';
+const FLYER_PAPER_KEY = 'priceboard.flyerPaper.v1';
+const MODE_KEY = 'priceboard.mode.v1';
 
 export type PaperSize = 'A4' | 'A3';
 
@@ -15,6 +17,24 @@ export function loadPaper(): PaperSize {
 
 export function savePaper(p: PaperSize): void {
   write(PAPER_KEY, p);
+}
+
+/** チラシの用紙（既定はA4縦） */
+export function loadFlyerPaper(): PaperSize {
+  return read<PaperSize>(FLYER_PAPER_KEY) === 'A3' ? 'A3' : 'A4';
+}
+
+export function saveFlyerPaper(p: PaperSize): void {
+  write(FLYER_PAPER_KEY, p);
+}
+
+/** 最後に開いていた画面（プライスボード / チラシ） */
+export function loadMode(): 'board' | 'flyer' {
+  return read<string>(MODE_KEY) === 'flyer' ? 'flyer' : 'board';
+}
+
+export function saveMode(m: 'board' | 'flyer'): void {
+  write(MODE_KEY, m);
 }
 
 function read<T>(key: string): T | null {

@@ -2,11 +2,18 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { BoardData, blankBoard, newId, sampleBoard } from '@/lib/board';
-import { PaperSize, loadDraft, loadList, loadPaper, normalize, saveDraft, saveList, savePaper } from '@/lib/storage';
-import BoardForm from './BoardForm';
+import {
+  PaperSize, loadDraft, loadFlyerPaper, loadList, loadMode, loadPaper, normalize,
+  saveDraft, saveFlyerPaper, saveList, saveMode, savePaper,
+} from '@/lib/storage';
+import {
+  cleanupPhotos, copyBoardPhotos, deleteBoardPhotos, exportPhotos, getPhotos, importPhotos, putPhoto, shrinkImage, PHOTO_SLOTS,
+} from '@/lib/photos';
+import BoardForm, { ViewMode } from './BoardForm';
+import Flyer, { FLYER_H, FLYER_W } from './Flyer';
 import PriceBoard, { BOARD_H, BOARD_W } from './PriceBoard';
 
-/** 印刷時の拡大率（ボードはA4原寸で作っているので、A3は√2倍） */
+/** 印刷時の拡大率（ボード・チラシはA4原寸で作っているので、A3は√2倍） */
 const PRINT_ZOOM: Record<PaperSize, number> = { A4: 1, A3: Math.SQRT2 };
 
 function boardTitle(d: BoardData): string {
@@ -17,18 +24,47 @@ export default function PriceBoardApp() {
   const [data, setData] = useState<BoardData | null>(null);
   const [list, setList] = useState<BoardData[]>([]);
   const [toast, setToast] = useState('');
-  const [scale, setScale] = useState(0.5);
-  const [paper, setPaper] = useState<PaperSize>('A3');
+  const [box, setBox] = useState({ w: 0, h: 0 });
+  const [mode, setMode] = useState<ViewMode>('board');
+  const [boardPaper, setBoardPaper] = useState<PaperSize>('A3');
+  const [flyerPaper, setFlyerPaper] = useState<PaperSize>('A4');
+  const [photoUrls, setPhotoUrls] = useState<(string | null)[]>(Array(PHOTO_SLOTS).fill(null));
+  const [photoRev, setPhotoRev] = useState(0);
   const previewRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   // 初回読み込み（ブラウザ保存 → なければサンプル）
   useEffect(() => {
-    setList(loadList());
-    setData(loadDraft() ?? sampleBoard());
-    setPaper(loadPaper());
+    const saved = loadList();
+    const draft = loadDraft() ?? sampleBoard();
+    setList(saved);
+    setData(draft);
+    setBoardPaper(loadPaper());
+    setFlyerPaper(loadFlyerPaper());
+    setMode(loadMode());
+    // 保存せずに破棄した車両の写真を掃除
+    cleanupPhotos([...saved.map((v) => v.id), draft.id]).catch(() => {});
   }, []);
+
+  // 表示中の車両の写真を読み込む
+  const dataId = data?.id;
+  useEffect(() => {
+    if (!dataId) return;
+    let alive = true;
+    let urls: (string | null)[] = [];
+    getPhotos(dataId)
+      .then((blobs) => {
+        urls = blobs.map((b) => (b ? URL.createObjectURL(b) : null));
+        if (alive) setPhotoUrls(urls);
+        else urls.forEach((u) => u && URL.revokeObjectURL(u));
+      })
+      .catch(() => alive && setPhotoUrls(Array(PHOTO_SLOTS).fill(null)));
+    return () => {
+      alive = false;
+      urls.forEach((u) => u && URL.revokeObjectURL(u));
+    };
+  }, [dataId, photoRev]);
 
   // 入力中の内容を自動保存（ページを閉じても続きから）
   useEffect(() => {
@@ -39,10 +75,7 @@ export default function PriceBoardApp() {
   useEffect(() => {
     const el = previewRef.current;
     if (!el) return;
-    const ro = new ResizeObserver(() => {
-      const pad = 32;
-      setScale(Math.min((el.clientWidth - pad) / BOARD_W, (el.clientHeight - pad) / BOARD_H));
-    });
+    const ro = new ResizeObserver(() => setBox({ w: el.clientWidth, h: el.clientHeight }));
     ro.observe(el);
     return () => ro.disconnect();
   }, [data !== null]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -54,6 +87,11 @@ export default function PriceBoardApp() {
   }, []);
 
   if (!data) return <div className="loading">読み込み中…</div>;
+
+  const pageW = mode === 'flyer' ? FLYER_W : BOARD_W;
+  const pageH = mode === 'flyer' ? FLYER_H : BOARD_H;
+  const scale = box.w ? Math.max(0.1, Math.min((box.w - 32) / pageW, (box.h - 32) / pageH)) : 0.5;
+  const paper = mode === 'flyer' ? flyerPaper : boardPaper;
 
   const update = (patch: Partial<BoardData>) => setData((d) => (d ? { ...d, ...patch } : d));
   const isSaved = list.some((v) => v.id === data.id);
@@ -72,13 +110,18 @@ export default function PriceBoardApp() {
   };
 
   const handleNew = () => {
-    if (!isSaved && !confirm('今の内容は保存されていません。新規作成しますか？')) return;
+    if (!isSaved) {
+      if (!confirm('今の内容は保存されていません。新規作成しますか？')) return;
+      deleteBoardPhotos(data.id).catch(() => {});
+    }
     setData(blankBoard(data));
     notify('新しいボードを作成しました（販売店共通の設定は引き継いでいます）');
   };
 
-  const handleDup = () => {
-    setData({ ...data, id: newId(), updatedAt: Date.now() });
+  const handleDup = async () => {
+    const id = newId();
+    await copyBoardPhotos(data.id, id).catch(() => {});
+    setData({ ...data, id, updatedAt: Date.now() });
     notify('複製しました。保存すると別の車両として登録されます');
   };
 
@@ -89,6 +132,7 @@ export default function PriceBoardApp() {
     }
     if (!confirm(`「${boardTitle(data)}」を削除しますか？`)) return;
     persist(list.filter((v) => v.id !== data.id));
+    deleteBoardPhotos(data.id).catch(() => {});
     setData(blankBoard(data));
     notify('削除しました');
   };
@@ -101,8 +145,26 @@ export default function PriceBoardApp() {
     }
   };
 
-  const handleExport = () => {
-    const blob = new Blob([JSON.stringify(list, null, 2)], { type: 'application/json' });
+  const handleSetPhoto = async (slot: number, file: File | null) => {
+    try {
+      await putPhoto(data.id, slot, file ? await shrinkImage(file, slot === 0 ? 2000 : 1200) : null);
+      setPhotoRev((n) => n + 1);
+    } catch {
+      notify('この画像は読み込めませんでした（iPhoneのHEIC形式はJPEGに変換してから選んでください）');
+    }
+  };
+
+  const handleSwapPhoto = async (a: number, b: number) => {
+    const blobs = await getPhotos(data.id);
+    await putPhoto(data.id, a, blobs[b]);
+    await putPhoto(data.id, b, blobs[a]);
+    setPhotoRev((n) => n + 1);
+  };
+
+  const handleExport = async () => {
+    const photos = await exportPhotos(list.map((v) => v.id)).catch(() => ({}));
+    const payload = { app: 'priceboard', version: 2, vehicles: list, photos };
+    const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     const d = new Date();
@@ -114,8 +176,12 @@ export default function PriceBoardApp() {
   const handleImport = async (file: File) => {
     try {
       const parsed = JSON.parse(await file.text());
-      if (!Array.isArray(parsed)) throw new Error();
-      const incoming = parsed.map((p: Partial<BoardData>) => normalize(p));
+      // 旧形式は車両の配列のみ、新形式は { vehicles, photos }
+      const vehicles = Array.isArray(parsed) ? parsed : parsed?.vehicles;
+      if (!Array.isArray(vehicles)) throw new Error();
+      const incoming = vehicles.map((p: Partial<BoardData>) => normalize(p));
+      if (!Array.isArray(parsed) && parsed.photos) await importPhotos(parsed.photos);
+      setPhotoRev((n) => n + 1);
       const map = new Map(list.map((v) => [v.id, v]));
       incoming.forEach((v) => map.set(v.id, v));
       persist([...map.values()].sort((a, b) => b.updatedAt - a.updatedAt));
@@ -129,6 +195,23 @@ export default function PriceBoardApp() {
     <>
       <header className="toolbar">
         <h1>プライスボード作成</h1>
+        <div className="mode-tabs" role="tablist">
+          {(['board', 'flyer'] as const).map((m) => (
+            <button
+              key={m}
+              type="button"
+              role="tab"
+              aria-selected={mode === m}
+              className={mode === m ? 'on' : ''}
+              onClick={() => {
+                setMode(m);
+                saveMode(m);
+              }}
+            >
+              {m === 'board' ? 'プライスボード' : 'チラシ'}
+            </button>
+          ))}
+        </div>
         <div className="tb-group">
           <button type="button" onClick={handleNew}>＋ 新規</button>
           <button type="button" className="primary" onClick={handleSave}>{isSaved ? '上書き保存' : '保存'}</button>
@@ -159,14 +242,19 @@ export default function PriceBoardApp() {
             value={paper}
             onChange={(e) => {
               const p = e.target.value as PaperSize;
-              setPaper(p);
-              savePaper(p);
+              if (mode === 'flyer') {
+                setFlyerPaper(p);
+                saveFlyerPaper(p);
+              } else {
+                setBoardPaper(p);
+                savePaper(p);
+              }
             }}
             title="印刷する用紙サイズ"
             aria-label="用紙サイズ"
           >
-            <option value="A4">A4横</option>
-            <option value="A3">A3横</option>
+            <option value="A4">A4{mode === 'flyer' ? '縦' : '横'}</option>
+            <option value="A3">A3{mode === 'flyer' ? '縦' : '横'}</option>
           </select>
           <button type="button" className="primary" onClick={() => window.print()}>印刷 / PDF（{paper}）</button>
           <a href="/api/logout" className="tb-link" title="パスワードを設定している場合にログアウトします">ログアウト</a>
@@ -174,14 +262,21 @@ export default function PriceBoardApp() {
       </header>
 
       {/* 用紙サイズに合わせた印刷設定 */}
-      <style>{`@page { size: ${paper} landscape; margin: 0; } :root { --print-zoom: ${PRINT_ZOOM[paper]}; }`}</style>
+      <style>{`@page { size: ${paper} ${mode === 'flyer' ? 'portrait' : 'landscape'}; margin: 0; } :root { --print-zoom: ${PRINT_ZOOM[paper]}; }`}</style>
 
       <main className="layout">
-        <BoardForm data={data} onChange={update} />
+        <BoardForm
+          data={data}
+          onChange={update}
+          mode={mode}
+          photoUrls={photoUrls}
+          onPhotoSet={handleSetPhoto}
+          onPhotoSwap={handleSwapPhoto}
+        />
         <div className="preview" ref={previewRef}>
-          <div className="board-scaler" style={{ width: BOARD_W * scale, height: BOARD_H * scale }}>
+          <div className="board-scaler" style={{ width: pageW * scale, height: pageH * scale }}>
             <div className="board-print" style={{ transform: `scale(${scale})` }}>
-              <PriceBoard data={data} />
+              {mode === 'flyer' ? <Flyer data={data} photos={photoUrls} /> : <PriceBoard data={data} />}
             </div>
           </div>
         </div>

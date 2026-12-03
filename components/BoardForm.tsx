@@ -3,15 +3,22 @@
 import { ReactNode } from 'react';
 import { BoardData, MAX_EQUIPMENT, fmtMan, totalPrice } from '@/lib/board';
 import EquipmentPicker from './EquipmentPicker';
+import PhotoPicker from './PhotoPicker';
+
+export type ViewMode = 'board' | 'flyer';
 
 interface Props {
   data: BoardData;
   onChange: (patch: Partial<BoardData>) => void;
+  mode: ViewMode;
+  photoUrls: (string | null)[];
+  onPhotoSet: (slot: number, file: File | null) => Promise<void>;
+  onPhotoSwap: (a: number, b: number) => Promise<void>;
 }
 
 type StrKey = { [K in keyof BoardData]-?: BoardData[K] extends string ? K : never }[keyof BoardData];
 
-export default function BoardForm({ data, onChange }: Props) {
+export default function BoardForm({ data, onChange, mode, photoUrls, onPhotoSet, onPhotoSwap }: Props) {
   const text = (k: StrKey, opts: { placeholder?: string; type?: string; inputMode?: 'numeric' | 'decimal'; list?: string } = {}) => (
     <input
       type={opts.type ?? 'text'}
@@ -41,6 +48,36 @@ export default function BoardForm({ data, onChange }: Props) {
 
   return (
     <form className="form" autoComplete="off" onSubmit={(e) => e.preventDefault()}>
+      {mode === 'flyer' && (
+        <>
+          <section>
+            <h2>写真（チラシ用）</h2>
+            <p className="hint">
+              メイン写真は大きく、写真1〜6は下段に並びます。写真はこのブラウザ内に保存されます（保存した車両ごとに記憶）。
+            </p>
+            <PhotoPicker urls={photoUrls} onSet={onPhotoSet} onSwap={onPhotoSwap} />
+          </section>
+          <section>
+            <h2>チラシの文言</h2>
+            <div className="grid2">
+              <label className="span2">キャッチコピー（メイン写真の上）{text('flyerCatch', { placeholder: 'ハイブリッドで低燃費！' })}</label>
+              <label className="span2">
+                おすすめポイント
+                <textarea rows={2} value={data.flyerComment} onChange={(e) => onChange({ flyerComment: e.target.value })} />
+              </label>
+            </div>
+          </section>
+          <section>
+            <h2>販売店情報 <small>新規作成時も引き継ぎます</small></h2>
+            <div className="grid2">
+              <label>店名{text('shopName', { placeholder: '○○モータース' })}</label>
+              <label>電話番号{text('shopTel', { placeholder: '000-000-0000', inputMode: 'numeric' })}</label>
+              <label className="span2">住所{text('shopAddress', { placeholder: '○○県○○市○○町1-2-3' })}</label>
+              <label className="span2">営業時間・定休日{text('shopHours', { placeholder: '営業 10:00〜19:00／定休日 水曜' })}</label>
+            </div>
+          </section>
+        </>
+      )}
       <section>
         <h2>車両情報</h2>
         <div className="grid2">

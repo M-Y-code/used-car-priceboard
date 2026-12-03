@@ -45,6 +45,16 @@ export interface BoardData {
   recycle: '預託済' | '未預託';
   // 装備・機能
   equipment: EquipmentItem[];
+  // チラシ
+  /** キャッチコピー（メイン写真の上に表示） */
+  flyerCatch: string;
+  /** おすすめポイント */
+  flyerComment: string;
+  // 販売店情報（チラシの下部に表示）
+  shopName: string;
+  shopAddress: string;
+  shopTel: string;
+  shopHours: string;
   // 表示設定
   showKotori: boolean;
   showEmptySlots: boolean;
@@ -81,6 +91,7 @@ function thisMonth(): string {
 /** 販売店共通の設定（新規作成時に引き継ぐ項目） */
 const SHOP_KEYS = [
   'expensesAsOf', 'expensesArea', 'warrantyName', 'warrantyContent', 'warrantyNote', 'showKotori', 'showEmptySlots',
+  'shopName', 'shopAddress', 'shopTel', 'shopHours',
 ] as const;
 
 export function blankBoard(base?: BoardData): BoardData {
@@ -100,6 +111,8 @@ export function blankBoard(base?: BoardData): BoardData {
     warrantyNote: '',
     inspection: '付き', recycle: '預託済',
     equipment: [],
+    flyerCatch: '', flyerComment: '',
+    shopName: '', shopAddress: '', shopTel: '', shopHours: '',
     showKotori: true, showEmptySlots: true,
   };
   if (base) {
@@ -123,6 +136,8 @@ export function sampleBoard(): BoardData {
       { iconId: 'honda-sensing' }, { iconId: 'navi-genuine' }, { iconId: 'etc' },
       { iconId: 'drive-recorder-both' }, { iconId: 'summer-winter-tire' }, { iconId: 'certified' }, { iconId: 'e-hev' },
     ],
+    flyerCatch: 'ハイブリッドで低燃費！ 走行わずか6千km',
+    flyerComment: '人気の6人乗りミニバン。純正ナビ・前後ドラレコ・夏冬タイヤ付きで、すぐにお使いいただけます。',
   };
 }
 

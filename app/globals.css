@@ -420,3 +420,166 @@ button.danger { color: var(--ui-danger); }
   .board-scaler { width: auto !important; height: auto !important; box-shadow: none; }
   .board-print { position: static; transform: none !important; zoom: var(--print-zoom, 1); }
 }
+
+/* =========================================================
+ * チラシ本体（A4縦 793×1122px）
+ *  大：メイン写真・支払総額 ／ 中：車名・グレード・年式・車検・距離
+ *  小：サブ写真6枚・装備 ／ その他：諸元・状態・コメント・販売店
+ * ========================================================= */
+.flyer {
+  --red: #d7141a;   /* 支払総額の数字だけに使う */
+  --navy: #10285e;
+  --ink: #1a1a1a;
+  width: 793px;
+  height: 1122px;
+  background: #fff;
+  color: var(--ink);
+  padding: 16px 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-family: var(--font);
+  overflow: hidden;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+/* 車名・グレード */
+.f-head {
+  position: relative;
+  height: 74px; flex: none;
+  display: flex; align-items: flex-end; gap: 16px;
+  border-bottom: 4px solid var(--navy);
+  padding-bottom: 4px;
+}
+.f-name { flex: 1.5 1 0; height: 66px; display: flex; align-items: center; font-weight: 900; line-height: 1.2; white-space: nowrap; }
+.f-grade { flex: 1 1 0; height: 46px; display: flex; align-items: center; justify-content: flex-end; font-weight: 900; font-style: italic; line-height: 1.2; white-space: nowrap; color: var(--navy); padding-right: 4px; }
+.f-kotori { position: absolute; top: 0; right: 0; font-size: 10.5px; font-weight: 700; }
+
+/* 写真 */
+.f-photo { position: relative; overflow: hidden; border-radius: 6px; background: #e5e7eb; }
+.f-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.f-photo.empty { border: 2px dashed #b8bec8; }
+.f-photo-ph { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #9aa1ad; font-size: 13px; font-weight: 700; }
+.f-photo-ph svg { width: 34%; max-width: 64px; }
+.f-main-wrap { position: relative; height: 340px; flex: none; }
+.f-main { position: absolute; inset: 0; border-radius: 8px; }
+.f-catch {
+  position: absolute; left: 0; top: 14px;
+  max-width: 82%; height: 50px;
+  padding: 0 22px 0 16px;
+  background: var(--navy); color: #fff;
+  border-radius: 0 999px 999px 0;
+  display: flex; align-items: center;
+  font-weight: 900; white-space: nowrap; line-height: 1;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .25);
+}
+
+/* 支払総額 ＋ 年式・車検・距離 */
+.f-price-row { height: 172px; flex: none; display: flex; gap: 10px; }
+.f-total {
+  flex: 1; min-width: 0;
+  border: 4px solid var(--navy); border-radius: 10px;
+  display: grid; grid-template-columns: 46px 1fr; grid-template-rows: 1fr auto;
+  overflow: hidden;
+}
+.f-total-lbl {
+  grid-row: span 2;
+  background: var(--navy); color: #fff;
+  writing-mode: vertical-rl; text-orientation: upright;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 27px; font-weight: 900; letter-spacing: 4px;
+}
+.f-total-main { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 12px; min-width: 0; min-height: 0; }
+.f-total-val {
+  flex: 0 1 auto; height: 100%;
+  display: flex; align-items: center;
+  color: var(--red); font-weight: 900;
+  line-height: .8; letter-spacing: -3px; white-space: nowrap;
+}
+.f-total-unit { flex: none; align-self: flex-end; display: flex; flex-direction: column; align-items: flex-start; padding-bottom: 14px; }
+.f-yen { font-size: 46px; font-weight: 900; line-height: 1; }
+.f-tax { font-size: 17px; font-weight: 900; line-height: 1.2; }
+.f-total-sub { border-top: 1.5px solid #c9ced8; padding: 4px 12px 5px; text-align: center; font-size: 14px; font-weight: 700; white-space: nowrap; }
+.f-total-sub b { font-size: 18px; font-style: italic; margin: 0 2px; }
+
+.f-keys { width: 300px; flex: none; display: grid; grid-template-rows: repeat(3, 1fr); gap: 6px; }
+.f-key { display: flex; border: 3px solid var(--navy); border-radius: 8px; overflow: hidden; }
+.f-key-lbl { width: 92px; flex: none; background: var(--navy); color: #fff; font-size: 17px; font-weight: 900; display: flex; align-items: center; justify-content: center; letter-spacing: 1px; }
+.f-key-val { flex: 1; display: flex; align-items: baseline; justify-content: center; padding-top: 6px; color: var(--navy); white-space: nowrap; overflow: hidden; }
+.f-key-val b { font-size: 32px; font-weight: 900; font-style: italic; line-height: 1; letter-spacing: -1px; }
+.f-key-val small { font-size: 17px; font-weight: 900; margin: 0 2px; }
+.f-key-val b.f-key-txt { font-size: 24px; font-style: normal; letter-spacing: 1px; }
+.f-none { color: #9aa1ad; font-size: 22px; }
+
+/* サブ写真 ＋ 装備 */
+.f-mid { flex: 1 1 0; min-height: 230px; display: flex; gap: 10px; }
+.f-subs { width: 480px; flex: none; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, 1fr); gap: 6px; }
+.f-equip { flex: 1; min-width: 0; display: flex; flex-direction: column; border: 2px solid var(--navy); border-radius: 8px; padding: 0 5px 5px; }
+.f-sec-h { height: 24px; flex: none; margin: 0 -5px 5px; background: var(--navy); color: #fff; font-size: 14px; font-weight: 900; display: flex; align-items: center; justify-content: center; letter-spacing: 2px; }
+/* 最後の段が埋まらないときは中央に寄せる */
+.f-tiles { --gap: 4px; flex: 1; min-height: 0; display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: var(--gap); }
+.f-tiles > .b-tile { width: calc((100% - var(--gap) * (var(--cols) - 1)) / var(--cols)); height: calc((100% - var(--gap) * (var(--rows) - 1)) / var(--rows)); }
+.f-tiles .b-tile { border-radius: 6px; padding: 2px 3px 3px; }
+.f-tiles .b-tile-lbl { height: 44%; line-height: 1.05; letter-spacing: 0; }
+.f-tiles.small { --gap: 3px; }
+.f-tiles.small .b-tile { border-radius: 4px; padding: 1px 2px 2px; }
+
+/* その他 */
+.f-foot { flex: none; display: flex; gap: 10px; }
+.f-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.f-comment {
+  flex: none; height: 42px;
+  border-left: 5px solid var(--navy);
+  background: #eef2f9;
+  padding: 4px 10px;
+  font-weight: 700; line-height: 1.4;
+}
+.f-specs { margin: 0; display: grid; grid-template-columns: repeat(5, 1fr); border: 1.5px solid var(--ink); border-radius: 4px; overflow: hidden; }
+.f-specs > div { display: flex; flex-direction: column; border-right: 1px solid #b3b8c2; border-bottom: 1px solid #b3b8c2; min-width: 0; }
+.f-specs > div:nth-child(5n) { border-right: none; }
+.f-specs dt { background: #eef0f4; font-size: 10px; font-weight: 700; text-align: center; padding: 0 2px; line-height: 1.4; white-space: nowrap; }
+.f-specs dd { margin: 0; font-size: 13px; font-weight: 700; text-align: center; padding: 1px 3px; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.f-specs > div.f-wide { grid-column: span 5; flex-direction: row; border-right: none; border-bottom: none; }
+.f-specs > div.f-wide dt { display: flex; align-items: center; padding: 0 10px; }
+.f-specs > div.f-wide dd { text-align: left; padding: 2px 10px; }
+.f-notes { margin: 0; font-size: 9px; font-weight: 500; line-height: 1.35; }
+
+.f-shop {
+  width: 260px; flex: none;
+  background: var(--navy); color: #fff;
+  border-radius: 8px;
+  padding: 8px 12px;
+  display: flex; flex-direction: column; justify-content: center; gap: 3px;
+}
+.f-shop-name { height: 30px; display: flex; align-items: center; font-weight: 900; white-space: nowrap; line-height: 1; }
+.f-shop-tel { height: 34px; display: flex; align-items: center; gap: 6px; font-weight: 900; font-style: italic; white-space: nowrap; line-height: 1; }
+.f-tel-mark { font-size: .55em; font-style: normal; background: #fff; color: var(--navy); border-radius: 4px; padding: 2px 5px; }
+.f-shop-line { font-size: 11.5px; font-weight: 500; line-height: 1.35; }
+
+/* ---------- プライスボード / チラシ 切り替え ---------- */
+.mode-tabs { display: flex; background: rgba(255, 255, 255, .12); border-radius: 8px; padding: 3px; gap: 2px; }
+.toolbar .mode-tabs button { border: none; background: transparent; color: #dbe4f5; font-weight: 700; padding: 5px 14px; border-radius: 6px; }
+.toolbar .mode-tabs button:hover { background: rgba(255, 255, 255, .15); }
+.toolbar .mode-tabs button.on { background: #fff; color: #0f2a5f; }
+
+/* ---------- 写真選択 ---------- */
+.ph-picker { display: flex; flex-direction: column; gap: 8px; }
+.ph-subs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.ph-slot { position: relative; aspect-ratio: 4 / 3; border-radius: 8px; overflow: hidden; background: #f3f4f6; }
+.ph-slot.main { aspect-ratio: 16 / 8.7; }
+.ph-slot.over { outline: 3px solid var(--ui-accent); }
+.ph-slot img { width: 100%; height: 100%; object-fit: cover; display: block; cursor: pointer; }
+.ph-empty {
+  width: 100%; height: 100%;
+  border: 2px dashed #c3c8d0; border-radius: 8px; background: transparent;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  color: var(--ui-muted); font-size: 12px; font-weight: 700;
+}
+.ph-empty span { font-size: 22px; line-height: 1; }
+.ph-slot.main .ph-empty { font-size: 14px; }
+.ph-no { position: absolute; left: 4px; top: 4px; background: rgba(17, 24, 39, .75); color: #fff; font-size: 11px; font-weight: 700; border-radius: 4px; padding: 1px 6px; pointer-events: none; }
+.ph-btns { position: absolute; right: 4px; bottom: 4px; display: flex; gap: 3px; }
+.ph-btns button { padding: 1px 7px; font-size: 11px; background: rgba(255, 255, 255, .92); }
+.ph-actions { display: flex; align-items: center; gap: 10px; }
+.ph-actions .hint { margin: 0; }
