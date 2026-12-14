@@ -50,6 +50,23 @@ export interface BoardData {
   flyerCatch: string;
   /** おすすめポイント */
   flyerComment: string;
+  // 据え置きクレジット（チラシに表示。金額は円）
+  showCredit: boolean;
+  /** 月々の支払額 */
+  creditMonthly: string;
+  /** ボーナス加算額（1回あたり） */
+  creditBonus: string;
+  /** ボーナス加算の回数 */
+  creditBonusTimes: string;
+  /** 初回支払額（月額と違う場合） */
+  creditFirst: string;
+  creditDown: string; // 頭金
+  creditTimes: string; // 支払回数
+  creditResidual: string; // 据置額（最終回）
+  creditRate: string; // 実質年率（%）
+  creditFee: string; // 分割払手数料
+  creditTotal: string; // お支払総額（割賦販売価格）
+  creditNote: string; // 補足
   // 販売店情報（チラシの下部に表示）
   shopName: string;
   shopAddress: string;
@@ -91,7 +108,7 @@ function thisMonth(): string {
 /** 販売店共通の設定（新規作成時に引き継ぐ項目） */
 const SHOP_KEYS = [
   'expensesAsOf', 'expensesArea', 'warrantyName', 'warrantyContent', 'warrantyNote', 'showKotori', 'showEmptySlots',
-  'shopName', 'shopAddress', 'shopTel', 'shopHours',
+  'shopName', 'shopAddress', 'shopTel', 'shopHours', 'creditRate', 'creditNote',
 ] as const;
 
 export function blankBoard(base?: BoardData): BoardData {
@@ -112,6 +129,9 @@ export function blankBoard(base?: BoardData): BoardData {
     inspection: '付き', recycle: '預託済',
     equipment: [],
     flyerCatch: '', flyerComment: '',
+    showCredit: false,
+    creditMonthly: '', creditBonus: '', creditBonusTimes: '', creditFirst: '', creditDown: '', creditTimes: '',
+    creditResidual: '', creditRate: '', creditFee: '', creditTotal: '', creditNote: '',
     shopName: '', shopAddress: '', shopTel: '', shopHours: '',
     showKotori: true, showEmptySlots: true,
   };
@@ -137,6 +157,10 @@ export function sampleBoard(): BoardData {
       { iconId: 'drive-recorder-both' }, { iconId: 'summer-winter-tire' }, { iconId: 'certified' }, { iconId: 'e-hev' },
     ],
     flyerCatch: 'ハイブリッドで低燃費！ 走行わずか6千km',
+    showCredit: true,
+    creditMonthly: '29800', creditBonus: '50000', creditBonusTimes: '10', creditFirst: '31250',
+    creditDown: '0', creditTimes: '60', creditResidual: '1671350', creditRate: '4.9', creditFee: '390000', creditTotal: '3931000',
+    creditNote: '※審査の結果、ご希望に添えない場合があります。',
     flyerComment: '人気の6人乗りミニバン。純正ナビ・前後ドラレコ・夏冬タイヤ付きで、すぐにお使いいただけます。',
   };
 }

@@ -68,6 +68,33 @@ export default function BoardForm({ data, onChange, mode, photoUrls, onPhotoSet,
             </div>
           </section>
           <section>
+            <h2>据え置きクレジット</h2>
+            <label className="check">
+              <input type="checkbox" checked={data.showCredit} onChange={(e) => onChange({ showCredit: e.target.checked })} />
+              チラシに月々の支払額を表示する
+            </label>
+            {data.showCredit && (
+              <>
+                <div className="grid2">
+                  <label>月々の支払額（円）{text('creditMonthly', { placeholder: '29800', inputMode: 'numeric' })}</label>
+                  <label>初回の支払額（円）{text('creditFirst', { placeholder: '31250', inputMode: 'numeric' })}</label>
+                  <label>ボーナス加算額（円・1回）{text('creditBonus', { placeholder: '50000（なしは空欄）', inputMode: 'numeric' })}</label>
+                  <label>ボーナス回数{text('creditBonusTimes', { placeholder: '10', inputMode: 'numeric' })}</label>
+                  <label>頭金（円）{text('creditDown', { placeholder: '0', inputMode: 'numeric' })}</label>
+                  <label>支払回数{text('creditTimes', { placeholder: '60', inputMode: 'numeric' })}</label>
+                  <label>最終回・据置額（円）{text('creditResidual', { placeholder: '1671350', inputMode: 'numeric' })}</label>
+                  <label>実質年率（%）{text('creditRate', { placeholder: '4.9', inputMode: 'decimal' })}</label>
+                  <label>分割払手数料（円）{text('creditFee', { placeholder: '390000', inputMode: 'numeric' })}</label>
+                  <label>お支払総額（円）{text('creditTotal', { placeholder: '3931000', inputMode: 'numeric' })}</label>
+                  <label className="span2">補足（審査・条件など）{text('creditNote', { placeholder: '※審査の結果、ご希望に添えない場合があります。' })}</label>
+                </div>
+                <p className="hint">
+                  金額はクレジット会社のシミュレーション結果を入力してください（自動計算はしません）。クレジットの広告では、月額と一緒に頭金・支払回数・据置額・実質年率・分割払手数料・お支払総額なども表示する必要があるため、入力した項目はチラシに小さく1行で載ります。実質年率と補足は新規作成時も引き継ぎます。
+                </p>
+              </>
+            )}
+          </section>
+          <section>
             <h2>販売店情報 <small>新規作成時も引き継ぎます</small></h2>
             <div className="grid2">
               <label>店名{text('shopName', { placeholder: '○○モータース' })}</label>

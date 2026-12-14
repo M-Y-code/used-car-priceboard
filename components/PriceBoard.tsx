@@ -2,6 +2,7 @@
 
 import { BoardData, MAX_EQUIPMENT, SHAKEN_LABELS, equipmentLayout, fmtMan, fmtNum, toWareki, totalPrice } from '@/lib/board';
 import { CAR_SVG, ICON_MAP, iconColor, iconSvgMarkup } from '@/lib/icons';
+import FitNumber from './FitNumber';
 import FitText from './FitText';
 
 /* ボードの実寸（A4横 @96dpi。2ページ目にはみ出さないよう端数を切り捨て） */
@@ -125,13 +126,19 @@ export default function PriceBoard({ data }: { data: BoardData }) {
             {['支', '払', '総', '額'].map((c) => <span key={c}>{c}</span>)}
           </div>
           <div className="b-total-box">
-            <FitText max={230} min={40} className="b-total-val">
-              {fmtMan(total)}
-            </FitText>
-            <div className="b-total-unit">
-              <span className="b-yen">万円</span>
-              <span className="b-tax">（税込）</span>
-            </div>
+            {/* 数字の形を測って、枠の縦横いっぱいまで大きく表示 */}
+            <FitNumber
+              text={fmtMan(total)}
+              className="b-total-val"
+              unitClassName="b-total-unit"
+              gap={14}
+              unit={
+                <>
+                  <span className="b-yen">万円</span>
+                  <span className="b-tax">（税込）</span>
+                </>
+              }
+            />
           </div>
         </div>
       </div>

@@ -1,7 +1,8 @@
 'use client';
 
-import { BoardData, MAX_EQUIPMENT, SHAKEN_LABELS, Wareki, fmtMan, fmtNum, toWareki, totalPrice } from '@/lib/board';
+import { BoardData, MAX_EQUIPMENT, SHAKEN_LABELS, Wareki, fmtMan, fmtNum, toNumber, toWareki, totalPrice } from '@/lib/board';
 import { ICON_MAP, iconColor, iconSvgMarkup } from '@/lib/icons';
+import FitNumber from './FitNumber';
 import FitText from './FitText';
 
 /* チラシの実寸（A4縦 @96dpi） */
@@ -56,6 +57,29 @@ function Photo({ url, className, label }: { url: string | null; className: strin
   );
 }
 
+/** 円の金額を「1,234,000円」に（空なら空文字） */
+function yen(v: string): string {
+  const t = fmtNum(v);
+  return t ? `${t}円` : '';
+}
+
+/** 据え置きクレジットの条件（広告に必要な項目を1行にまとめる） */
+function creditTerms(d: BoardData): string {
+  const items: [string, string][] = [
+    ['現金価格（支払総額）', d.vehiclePrice || d.expenses ? `${fmtMan(totalPrice(d))}万円` : ''],
+    ['頭金', yen(d.creditDown)],
+    ['支払回数', d.creditTimes ? `${d.creditTimes}回` : ''],
+    ['初回', yen(d.creditFirst)],
+    ['月々', yen(d.creditMonthly)],
+    ['ボーナス加算', d.creditBonus && toNumber(d.creditBonus) ? `${yen(d.creditBonus)}${d.creditBonusTimes ? `×${d.creditBonusTimes}回` : ''}` : ''],
+    ['最終回（据置額）', yen(d.creditResidual)],
+    ['実質年率', d.creditRate ? `${d.creditRate}%` : ''],
+    ['分割払手数料', yen(d.creditFee)],
+    ['お支払総額', yen(d.creditTotal)],
+  ];
+  return items.filter(([, v]) => v).map(([k, v]) => `${k} ${v}`).join('／');
+}
+
 export default function Flyer({ data, photos }: { data: BoardData; photos: (string | null)[] }) {
   const total = totalPrice(data);
   const asOf = toWareki(data.expensesAsOf);
@@ -82,7 +106,7 @@ export default function Flyer({ data, photos }: { data: BoardData; photos: (stri
   const hasShop = Boolean(data.shopName || data.shopAddress || data.shopTel || data.shopHours);
 
   return (
-    <div className="flyer">
+    <div className={`flyer${data.showCredit ? ' has-credit' : ''}`}>
       {/* ===== 車名・グレード ===== */}
       <div className="f-head">
         <FitText max={50} min={20} className="f-name">{data.carName || '車名'}</FitText>
@@ -103,11 +127,18 @@ export default function Flyer({ data, photos }: { data: BoardData; photos: (stri
         <div className="f-total">
           <div className="f-total-lbl">支払総額</div>
           <div className="f-total-main">
-            <FitText max={140} min={40} className="f-total-val">{fmtMan(total) || '―'}</FitText>
-            <div className="f-total-unit">
-              <span className="f-yen">万円</span>
-              <span className="f-tax">（税込）</span>
-            </div>
+            <FitNumber
+              text={fmtMan(total) || '―'}
+              className="f-total-val"
+              unitClassName="f-total-unit"
+              gap={8}
+              unit={
+                <>
+                  <span className="f-yen">万円</span>
+                  <span className="f-tax">（税込）</span>
+                </>
+              }
+            />
           </div>
           <div className="f-total-sub">
             車両価格 <b>{fmtMan(data.vehiclePrice) || '―'}</b>万円 ＋ 諸費用 <b>{fmtMan(data.expenses) || '―'}</b>万円
@@ -116,17 +147,17 @@ export default function Flyer({ data, photos }: { data: BoardData; photos: (stri
         <div className="f-keys">
           <div className="f-key">
             <span className="f-key-lbl">初度登録</span>
-            <span className="f-key-val">{ym(toWareki(data.firstReg))}</span>
+            <span className="f-key-val"><span className="f-key-in">{ym(toWareki(data.firstReg))}</span></span>
           </div>
           <div className="f-key">
             <span className="f-key-lbl">車検</span>
-            <span className="f-key-val">
+            <span className="f-key-val"><span className="f-key-in">
               {data.shakenMode !== 'date' ? <b className="f-key-txt">{SHAKEN_LABELS[data.shakenMode]}</b> : ym(toWareki(data.shakenExpiry), true)}
-            </span>
+            </span></span>
           </div>
           <div className="f-key">
             <span className="f-key-lbl">走行距離</span>
-            <span className="f-key-val">
+            <span className="f-key-val"><span className="f-key-in">
               {data.mileage !== '' ? (
                 <>
                   <b>{fmtNum(data.mileage)}</b><small>千km</small>
@@ -134,10 +165,47 @@ export default function Flyer({ data, photos }: { data: BoardData; photos: (stri
               ) : (
                 <span className="f-none">―</span>
               )}
-            </span>
+            </span></span>
           </div>
         </div>
       </div>
+
+      {/* ===== 据え置きクレジット：月額を大きく、ボーナスは小さく ===== */}
+      {data.showCredit && (
+        <div className="f-credit">
+          <div className="f-credit-tag">
+            据え置き
+            <br />
+            クレジット
+          </div>
+          <div className="f-credit-main">
+            <span className="f-credit-pre">月々</span>
+            <FitNumber
+              text={fmtNum(data.creditMonthly) || '―'}
+              className="f-credit-val"
+              unitClassName="f-credit-unit"
+              gap={4}
+              unit={<span>円</span>}
+            />
+            <div className="f-credit-bonus">
+              {toNumber(data.creditBonus) ? (
+                <>
+                  <span>ボーナス加算</span>
+                  <span>
+                    <b>{fmtNum(data.creditBonus)}</b>円{data.creditBonusTimes && `×${data.creditBonusTimes}回`}
+                  </span>
+                </>
+              ) : (
+                <span>ボーナス払いなし</span>
+              )}
+            </div>
+          </div>
+          <FitText max={10} min={6.5} className="f-credit-terms">
+            {creditTerms(data)}
+            {data.creditNote && `　${data.creditNote}`}
+          </FitText>
+        </div>
+      )}
 
       {/* ===== サブ写真6枚 ＋ 装備・機能 ===== */}
       <div className="f-mid">

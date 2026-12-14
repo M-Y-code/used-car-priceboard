@@ -231,7 +231,6 @@ button.danger { color: var(--ui-danger); }
   display: flex;
   align-items: center;
   font-weight: 900;
-  font-style: italic;
   white-space: nowrap;
   line-height: 1;
 }
@@ -255,10 +254,10 @@ button.danger { color: var(--ui-danger); }
   padding: 0 10px;
   margin-right: 8px;
 }
-.b-sub-val { flex: 1; text-align: center; font-size: 30px; font-weight: 900; font-style: italic; line-height: 1; }
+.b-sub-val { flex: 1; text-align: center; font-size: 30px; font-weight: 900; line-height: 1; }
 .b-sub-unit { font-size: 15px; font-weight: 700; align-self: flex-end; margin-bottom: 4px; }
 .b-exp-note { margin: 0 0 0 auto; width: 330px; font-size: 11px; font-weight: 700; line-height: 1.3; }
-.b-exp-note b { font-size: 14px; font-style: italic; font-weight: 900; margin: 0 1px; }
+.b-exp-note b { font-size: 14px; font-weight: 900; margin: 0 1px; }
 
 /* 下段：支払総額（横幅いっぱい・赤枠で強調） */
 .b-total { flex: 1; margin-top: 6px; display: flex; min-height: 0; }
@@ -273,21 +272,14 @@ button.danger { color: var(--ui-danger); }
   flex: 1; min-width: 0;
   border: 4px solid var(--navy); border-left: none;
   border-radius: 0 10px 10px 0;
-  display: flex; align-items: center; justify-content: center; gap: 18px;
-  padding: 0 24px;
+  display: flex;
+  padding: 4px 12px;
 }
-.b-total-val {
-  flex: 0 1 auto;
-  height: 100%;
-  display: flex; align-items: center;
-  color: var(--red);
-  font-weight: 900;
-  line-height: .8; /* 数字には上下の飛び出しがないので行の高さを詰めて大きく表示 */
-  letter-spacing: -4px;
-  white-space: nowrap;
-}
+/* 赤は数字だけ（単位は黒） */
+.b-total-val, .f-total-val { font-weight: 900; }
+.b-total-val .fitnum-val, .f-total-val .fitnum-val { color: var(--red); }
 /* 「万円（税込）」を横並びで数字の右下に */
-.b-total-unit { flex: none; align-self: flex-end; display: flex; align-items: baseline; gap: 2px; padding-bottom: 16px; }
+.b-total-unit { display: flex; align-items: baseline; gap: 2px; }
 .b-tax { font-size: 26px; font-weight: 900; line-height: 1; }
 .b-yen { font-size: 80px; font-weight: 900; line-height: 1; letter-spacing: 2px; }
 .b-total-note { height: 20px; padding-left: 68px; font-size: 13px; font-weight: 700; display: flex; align-items: center; }
@@ -307,7 +299,7 @@ button.danger { color: var(--ui-danger); }
   white-space: nowrap;
   overflow: hidden;
 }
-.b-panel-b b { font-size: 38px; font-weight: 900; font-style: italic; line-height: 1.1; letter-spacing: -1px; }
+.b-panel-b b { font-size: 38px; font-weight: 900; line-height: 1.1; letter-spacing: -1px; }
 .b-panel-b small { font-size: 24px; font-weight: 900; margin: 0 2px; }
 .b-panel-b b.b-panel-txt { font-size: 32px; font-style: normal; letter-spacing: 1px; }
 
@@ -399,7 +391,6 @@ button.danger { color: var(--ui-danger); }
 .board.dense .b-total-lbl { font-size: 27px; }
 .board.dense .b-yen { font-size: 72px; }
 .board.dense .b-tax { font-size: 20px; }
-.board.dense .b-total-unit { padding-bottom: 10px; }
 .board.dense .b-panels { height: 76px; }
 .board.dense .b-panel-h { height: 26px; font-size: 18px; }
 .board.dense .b-panel-b b { font-size: 34px; }
@@ -453,7 +444,7 @@ button.danger { color: var(--ui-danger); }
   padding-bottom: 4px;
 }
 .f-name { flex: 1.5 1 0; height: 66px; display: flex; align-items: center; font-weight: 900; line-height: 1.2; white-space: nowrap; }
-.f-grade { flex: 1 1 0; height: 46px; display: flex; align-items: center; justify-content: flex-end; font-weight: 900; font-style: italic; line-height: 1.2; white-space: nowrap; color: var(--navy); padding-right: 4px; }
+.f-grade { flex: 1 1 0; height: 46px; display: flex; align-items: center; justify-content: flex-end; font-weight: 900; line-height: 1.2; white-space: nowrap; color: var(--navy); padding-right: 4px; }
 .f-kotori { position: absolute; top: 0; right: 0; font-size: 10.5px; font-weight: 700; }
 
 /* 写真 */
@@ -476,11 +467,11 @@ button.danger { color: var(--ui-danger); }
 }
 
 /* 支払総額 ＋ 年式・車検・距離 */
-.f-price-row { height: 172px; flex: none; display: flex; gap: 10px; }
+.f-price-row { height: 180px; flex: none; display: flex; gap: 10px; }
 .f-total {
   flex: 1; min-width: 0;
   border: 4px solid var(--navy); border-radius: 10px;
-  display: grid; grid-template-columns: 46px 1fr; grid-template-rows: 1fr auto;
+  display: grid; grid-template-columns: 42px 1fr; grid-template-rows: 1fr auto;
   overflow: hidden;
 }
 .f-total-lbl {
@@ -490,27 +481,23 @@ button.danger { color: var(--ui-danger); }
   display: flex; align-items: center; justify-content: center;
   font-size: 27px; font-weight: 900; letter-spacing: 4px;
 }
-.f-total-main { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 12px; min-width: 0; min-height: 0; }
-.f-total-val {
-  flex: 0 1 auto; height: 100%;
-  display: flex; align-items: center;
-  color: var(--red); font-weight: 900;
-  line-height: .8; letter-spacing: -3px; white-space: nowrap;
-}
-.f-total-unit { flex: none; align-self: flex-end; display: flex; flex-direction: column; align-items: flex-start; padding-bottom: 14px; }
-.f-yen { font-size: 46px; font-weight: 900; line-height: 1; }
-.f-tax { font-size: 17px; font-weight: 900; line-height: 1.2; }
+.f-total-main { display: flex; padding: 4px 8px; min-width: 0; min-height: 0; }
+.f-total-unit { display: flex; flex-direction: column; align-items: flex-start; }
+.f-yen { font-size: 38px; font-weight: 900; line-height: 1; }
+.f-tax { font-size: 15px; font-weight: 900; line-height: 1.2; }
 .f-total-sub { border-top: 1.5px solid #c9ced8; padding: 4px 12px 5px; text-align: center; font-size: 14px; font-weight: 700; white-space: nowrap; }
-.f-total-sub b { font-size: 18px; font-style: italic; margin: 0 2px; }
+.f-total-sub b { font-size: 18px; margin: 0 2px; }
 
-.f-keys { width: 300px; flex: none; display: grid; grid-template-rows: repeat(3, 1fr); gap: 6px; }
-.f-key { display: flex; border: 3px solid var(--navy); border-radius: 8px; overflow: hidden; }
-.f-key-lbl { width: 92px; flex: none; background: var(--navy); color: #fff; font-size: 17px; font-weight: 900; display: flex; align-items: center; justify-content: center; letter-spacing: 1px; }
-.f-key-val { flex: 1; display: flex; align-items: baseline; justify-content: center; padding-top: 6px; color: var(--navy); white-space: nowrap; overflow: hidden; }
-.f-key-val b { font-size: 32px; font-weight: 900; font-style: italic; line-height: 1; letter-spacing: -1px; }
-.f-key-val small { font-size: 17px; font-weight: 900; margin: 0 2px; }
-.f-key-val b.f-key-txt { font-size: 24px; font-style: normal; letter-spacing: 1px; }
-.f-none { color: #9aa1ad; font-size: 22px; }
+.f-keys { width: 228px; flex: none; display: grid; grid-template-rows: repeat(3, 1fr); gap: 6px; }
+.f-key { display: flex; border: 2.5px solid var(--navy); border-radius: 8px; overflow: hidden; }
+.f-key-lbl { width: 74px; flex: none; background: var(--navy); color: #fff; font-size: 14px; font-weight: 900; display: flex; align-items: center; justify-content: center; letter-spacing: 1px; }
+/* 値は左詰め・上下中央（数字と「年」「月」はベースラインでそろえる） */
+.f-key-val { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: flex-start; padding: 0 10px; color: var(--navy); white-space: nowrap; overflow: hidden; }
+.f-key-in { display: block; line-height: 1; }
+.f-key-val b { font-size: 25px; font-weight: 900; line-height: 1; letter-spacing: -1px; }
+.f-key-val small { font-size: 14px; font-weight: 900; margin: 0 2px; }
+.f-key-val b.f-key-txt { font-size: 18px; font-style: normal; letter-spacing: 1px; }
+.f-none { color: #9aa1ad; font-size: 18px; }
 
 /* サブ写真 ＋ 装備 */
 .f-mid { flex: 1 1 0; min-height: 230px; display: flex; gap: 10px; }
@@ -553,7 +540,7 @@ button.danger { color: var(--ui-danger); }
   display: flex; flex-direction: column; justify-content: center; gap: 3px;
 }
 .f-shop-name { height: 30px; display: flex; align-items: center; font-weight: 900; white-space: nowrap; line-height: 1; }
-.f-shop-tel { height: 34px; display: flex; align-items: center; gap: 6px; font-weight: 900; font-style: italic; white-space: nowrap; line-height: 1; }
+.f-shop-tel { height: 34px; display: flex; align-items: center; gap: 6px; font-weight: 900; white-space: nowrap; line-height: 1; }
 .f-tel-mark { font-size: .55em; font-style: normal; background: #fff; color: var(--navy); border-radius: 4px; padding: 2px 5px; }
 .f-shop-line { font-size: 11.5px; font-weight: 500; line-height: 1.35; }
 
@@ -583,3 +570,36 @@ button.danger { color: var(--ui-danger); }
 .ph-btns button { padding: 1px 7px; font-size: 11px; background: rgba(255, 255, 255, .92); }
 .ph-actions { display: flex; align-items: center; gap: 10px; }
 .ph-actions .hint { margin: 0; }
+
+/* ---------- 支払総額の数字（FitNumber：枠の縦横いっぱいに表示） ---------- */
+.fitnum { flex: 1; min-width: 0; height: 100%; display: flex; align-items: flex-end; justify-content: center; }
+.fitnum-val { display: block; flex: none; white-space: nowrap; }
+.fitnum-unit { flex: none; }
+
+/* ---------- チラシ：据え置きクレジット（月額を大きく・ボーナスは小さく） ---------- */
+.flyer.has-credit .f-main-wrap { height: 284px; }
+.f-credit {
+  flex: none; height: 112px;
+  display: grid; grid-template-columns: 84px 1fr; grid-template-rows: 1fr 30px;
+  border: 3px solid var(--navy); border-radius: 10px; overflow: hidden;
+  background: #fffaf0;
+}
+.f-credit-tag {
+  grid-row: span 2;
+  background: var(--navy); color: #fff;
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  font-size: 15px; font-weight: 900; line-height: 1.35; letter-spacing: 1px;
+}
+.f-credit-main { display: flex; align-items: stretch; gap: 8px; padding: 4px 12px 2px; min-width: 0; min-height: 0; }
+.f-credit-pre { align-self: center; flex: none; font-size: 28px; font-weight: 900; color: var(--navy); }
+.f-credit-val { font-weight: 900; }
+.f-credit-val .fitnum-val { color: var(--navy); }
+.f-credit-unit { font-size: 30px; font-weight: 900; line-height: 1; color: var(--navy); }
+.f-credit-bonus {
+  flex: none; align-self: center;
+  display: flex; flex-direction: column; gap: 1px;
+  border-left: 1.5px solid #c9ced8; padding-left: 12px;
+  font-size: 12px; font-weight: 700; line-height: 1.25; white-space: nowrap;
+}
+.f-credit-bonus b { font-size: 18px; margin-right: 1px; }
+.f-credit-terms { border-top: 1px solid #e5dcc3; padding: 2px 10px 3px; height: 100%; font-weight: 500; line-height: 1.35; }
