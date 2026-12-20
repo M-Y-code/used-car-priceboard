@@ -20,7 +20,8 @@ function boardTitle(d: BoardData): string {
   return [d.carName, d.grade].filter(Boolean).join(' ') || '（名称未設定）';
 }
 
-export default function PriceBoardApp() {
+/** showLogout: サイト版のみ true（デスクトップ版はパスワードがないので出さない） */
+export default function PriceBoardApp({ showLogout = true }: { showLogout?: boolean }) {
   const [data, setData] = useState<BoardData | null>(null);
   const [list, setList] = useState<BoardData[]>([]);
   const [toast, setToast] = useState('');
@@ -257,7 +258,7 @@ export default function PriceBoardApp() {
             <option value="A3">A3{mode === 'flyer' ? '縦' : '横'}</option>
           </select>
           <button type="button" className="primary" onClick={() => window.print()}>印刷 / PDF（{paper}）</button>
-          <a href="/api/logout" className="tb-link" title="パスワードを設定している場合にログアウトします">ログアウト</a>
+          {showLogout && <a href="/api/logout" className="tb-link" title="パスワードを設定している場合にログアウトします">ログアウト</a>}
         </div>
       </header>
 

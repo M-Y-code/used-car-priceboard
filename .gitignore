@@ -12,3 +12,6 @@ next-env.d.ts
 
 # Local Netlify folder
 .netlify
+
+# デスクトップ版のビルド結果
+desktop/dist
